@@ -1,4 +1,4 @@
-import { SLOT_COUNT, COLOR_HEX, loadSettings } from "./settings.js";
+import { SLOT_COUNT, COLOR_HEX, loadSettings, resolvePageModifier } from "./settings.js";
 import { orderedGroups, resolveSlot } from "./groups.js";
 
 const list = document.getElementById("groups");
@@ -75,8 +75,15 @@ async function render() {
     if (slot) {
       const shortcut = shortcutOf.get(`switch-group-${slot}`);
       const kbd = document.createElement("kbd");
-      kbd.textContent = shortcut || String(slot);
-      if (!shortcut) {
+      if (shortcut) {
+        kbd.textContent = shortcut;
+      } else if (settings.instantKeys) {
+        const mod = resolvePageModifier(settings.pageKeysModifier);
+        const mac = /mac/i.test(navigator.userAgentData?.platform || navigator.platform);
+        kbd.textContent = mac ? `${mod === "ctrl" ? "⌃" : "⌥"}${slot}` : `${mod === "ctrl" ? "Ctrl" : "Alt"}+${slot}`;
+        kbd.title = "Works on web pages";
+      } else {
+        kbd.textContent = String(slot);
         kbd.classList.add("unset");
         kbd.title = `Slot ${slot} has no shortcut yet`;
       }
