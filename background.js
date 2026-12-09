@@ -162,31 +162,43 @@ async function switchToSlot(index) {
   await flashBadge(String(index + 1));
 }
 
+// Moves the selected tabs (Shift/Cmd-click to select several) or just the active tab.
 async function moveActiveTabToSlot(index) {
   const slot = settings.slots[index];
   const windowId = await focusedWindowId();
   const tab = await activeTabIn(windowId);
   if (!tab || tab.id == null) return;
 
-  if (tab.pinned) {
-    if (!settings.unpinWhenMoving) return flashBadge("PIN");
-    await chrome.tabs.update(tab.id, { pinned: false });
+  let tabs = await chrome.tabs.query({ windowId, highlighted: true });
+  if (!tabs.some(t => t.id === tab.id)) tabs = [tab];
+  tabs.sort((a, b) => a.index - b.index);
+
+  const pinned = tabs.filter(t => t.pinned);
+  if (pinned.length) {
+    if (!settings.unpinWhenMoving) {
+      tabs = tabs.filter(t => !t.pinned);
+      if (!tabs.length) return flashBadge("PIN");
+    } else {
+      for (const t of pinned) await chrome.tabs.update(t.id, { pinned: false });
+    }
   }
 
   let group = await resolveSlot(slot, windowId, settings);
   if (!group) {
     if (slot.mode === "name" && slot.createIfMissing && slot.name.trim()) {
-      group = await createGroupForSlot(slot, windowId, tab.id);
+      group = await createGroupForSlot(slot, windowId, tabs[0].id);
     } else {
       return flashBadge(String(index + 1));
     }
   }
 
-  if (tab.groupId !== group.id) {
-    if (tab.windowId !== group.windowId) {
-      await chrome.tabs.move(tab.id, { windowId: group.windowId, index: -1 });
+  const toMove = tabs.filter(t => t.groupId !== group.id);
+  if (toMove.length) {
+    const ids = toMove.map(t => t.id);
+    if (windowId !== group.windowId) {
+      await chrome.tabs.move(ids, { windowId: group.windowId, index: -1 });
     }
-    await chrome.tabs.group({ tabIds: [tab.id], groupId: group.id });
+    await chrome.tabs.group({ tabIds: ids, groupId: group.id });
   }
 
   await chrome.windows.update(group.windowId, { focused: true });

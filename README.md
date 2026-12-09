@@ -4,7 +4,7 @@ Keyboard shortcuts for Chrome tab groups. Jump to a group with one key, send the
 
 ## Features
 
-- **9 slots, each with two shortcuts.** *Switch* opens a group; *Move tab* sends the current tab into it.
+- **9 slots, each with two shortcuts.** *Switch* opens a group; *Move* sends the current tab into it — or every tab you've selected (Shift/⌘-click tabs first).
 - **Point a slot by position or by name.**
   - *By position*: slot 1 is the first group from the left in the current window, slot 2 the second, and so on. Works right after install, no setup.
   - *By name*: slot 1 is the group called “Work”, wherever it sits. Matching ignores upper/lower case and can be exact, prefix or “contains”. Optionally create the group (with a color you pick) if it doesn't exist yet.
@@ -12,18 +12,19 @@ Keyboard shortcuts for Chrome tab groups. Jump to a group with one key, send the
 - **Returns to the tab you last used** in a group.
 - **New tabs stay in your group.** Cmd/Ctrl+T, the New Tab button, and links opened in a new tab join the group you're in. Each can be turned off.
 - **More commands:** next / previous group, back to the last used group, collapse or expand all, new tab in the current group, put the current tab in a new group, remove it from its group.
-- **Toolbar popup** that lists this window's groups and their shortcuts.
+- **Toolbar popup**: type to filter this window's groups, arrow keys + Enter (or 1–9) to jump.
 - **Settings page** with live previews of which group each slot hits right now, settings sync through your Chrome profile, and import/export.
 
-## Default shortcuts
+## Shortcuts
 
-Chrome lets an extension suggest at most four shortcuts:
+Chrome lets an extension pre-assign at most four keys, so only *Switch to slot 1–4* come preset. Everything else is assigned once on **chrome://extensions/shortcuts** (GroupKeys settings → *Open Chrome shortcuts*). Recommended layout:
 
 | Command | macOS | Windows / Linux / ChromeOS |
 | --- | --- | --- |
-| Switch to slot 1–4 | Control+1 … Control+4 | Ctrl+Shift+1 … Ctrl+Shift+4 |
+| Switch to slot 1–9 | Control+1 … 9 (1–4 preset) | Ctrl+Shift+1 … 9 (1–4 preset) |
+| Move selected tab(s) to slot 1–9 | Control+Shift+1 … 9 | Alt+Shift+1 … 9 |
 
-Everything else starts unassigned. Open **chrome://extensions/shortcuts** (or click *Edit shortcuts* in GroupKeys settings) to assign or change any shortcut. If another extension already uses a key, Chrome leaves that GroupKeys shortcut empty.
+If another extension already uses a key, Chrome leaves that GroupKeys shortcut empty. The settings page shows which keys are set.
 
 ## Install
 

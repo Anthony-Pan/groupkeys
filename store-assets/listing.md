@@ -16,7 +16,7 @@ GroupKeys gives Chrome's built-in tab groups real keyboard shortcuts.
 Press Control+1 (Ctrl+Shift+1 on Windows) to open your first group. Only that group stays expanded, the rest fold away. Press it again to collapse it.
 
 SLOTS, BY POSITION OR BY NAME
-• 9 slots, each with a Switch shortcut and a Move-tab shortcut
+• 9 slots, each with a Switch shortcut and a Move shortcut (moves every selected tab)
 • By position: slot 1 = first group from the left. Works right after install.
 • By name: slot 1 = the group called "Work", wherever it is, even in another window
 • Optionally create the named group, in the color you choose, if it doesn't exist

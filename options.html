@@ -3,126 +3,163 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>GroupKeys settings</title>
+  <title>GroupKeys</title>
   <link rel="stylesheet" href="options.css">
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <img src="icons/icon48.png" alt="" width="32" height="32">
-      <div>
-        <h1>GroupKeys</h1>
-        <p>Keyboard shortcuts for Chrome tab groups</p>
-      </div>
-    </div>
-    <span id="saved" class="saved" role="status" aria-live="polite"></span>
-  </header>
-
-  <main>
-    <div id="shortcut-banner" class="banner" hidden>
-      <div>
-        <strong id="banner-title"></strong>
-        <p>Chrome only lets you assign extension shortcuts on its own shortcuts page.</p>
-      </div>
-      <button class="primary" data-open-shortcuts type="button">Edit shortcuts</button>
-    </div>
-
-    <section class="card">
-      <div class="card-head">
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="icons/icon48.png" alt="" width="28" height="28">
         <div>
-          <h2>Slots</h2>
-          <p>Each slot has a <em>Switch</em> shortcut and a <em>Move tab</em> shortcut. Point a slot at a group by its position in the tab strip, or by its name.</p>
-        </div>
-        <button class="secondary" data-open-shortcuts type="button">Edit shortcuts</button>
-      </div>
-      <div class="slot-header" aria-hidden="true">
-        <span>Slot</span><span>Target</span><span>Right now</span><span>Shortcuts</span>
-      </div>
-      <ol id="slots" class="slots"></ol>
-      <datalist id="group-titles"></datalist>
-    </section>
-
-    <section class="card">
-      <div class="card-head">
-        <div>
-          <h2>Groups in this window</h2>
-          <p>Quickly bind an open group to a slot by name.</p>
+          <div class="brand-name">GroupKeys</div>
+          <div class="brand-version" id="version"></div>
         </div>
       </div>
-      <ul id="open-groups" class="open-groups"></ul>
-    </section>
+      <nav class="nav" aria-label="Sections">
+        <a href="#slots" class="active"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="2" width="5" height="5" rx="1.2"/><rect x="9" y="2" width="5" height="5" rx="1.2"/><rect x="2" y="9" width="5" height="5" rx="1.2"/><rect x="9" y="9" width="5" height="5" rx="1.2"/></svg>Slots</a>
+        <a href="#shortcuts"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.5" y="4" width="13" height="8.5" rx="1.6"/><path d="M4 7h.01M6.5 7h.01M9 7h.01M11.5 7h.01M5 10h6" stroke-linecap="round"/></svg>Shortcuts</a>
+        <a href="#behavior"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.5" y="4.5" width="13" height="7" rx="3.5"/><circle cx="11" cy="8" r="1.8" fill="currentColor" stroke="none"/></svg>Behavior</a>
+        <a href="#backup"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v7M5 6.8 8 9.8l3-3M2.5 11v1.5a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1V11"/></svg>Backup</a>
+      </nav>
+      <div class="sidebar-foot">
+        <a href="https://github.com/Anthony-Pan/groupkeys" target="_blank" rel="noopener">GitHub</a>
+        <span>·</span>
+        <a href="https://github.com/Anthony-Pan/groupkeys/blob/main/PRIVACY.md" target="_blank" rel="noopener">Privacy</a>
+      </div>
+    </aside>
 
-    <section class="card">
-      <div class="card-head">
-        <div>
-          <h2>More shortcuts</h2>
-          <p>None of these have a key by default. Assign the ones you want.</p>
+    <main class="content">
+      <div class="toast" id="saved" role="status" aria-live="polite">Saved</div>
+
+      <section id="setup" class="setup" hidden>
+        <div class="setup-text">
+          <div class="eyebrow">Finish setup</div>
+          <h2 id="setup-title"></h2>
+          <p>Chrome lets an extension pre-assign only four keys. Set the rest on Chrome’s shortcuts page — it takes a minute.</p>
         </div>
-        <button class="secondary" data-open-shortcuts type="button">Edit shortcuts</button>
-      </div>
-      <ul id="extra-commands" class="commands"></ul>
-    </section>
-
-    <section class="card">
-      <div class="card-head"><div><h2>Behavior</h2></div></div>
-      <div class="toggles" id="toggles"></div>
-      <div class="field-row">
-        <label for="nameMatch">
-          <strong>Name matching</strong>
-          <span>How a slot name is compared with group titles (always ignores upper/lower case).</span>
-        </label>
-        <select id="nameMatch">
-          <option value="exact">Exact title</option>
-          <option value="prefix">Title starts with the name</option>
-          <option value="contains">Title contains the name</option>
-        </select>
-      </div>
-    </section>
-
-    <section class="card">
-      <div class="card-head">
-        <div>
-          <h2>Backup</h2>
-          <p>Settings sync through your Chrome profile. You can also save them to a file.</p>
+        <div class="setup-actions">
+          <button class="btn primary" data-open-shortcuts type="button">Open Chrome shortcuts</button>
+          <a class="btn ghost" href="#shortcuts">See recommended keys</a>
         </div>
-      </div>
-      <div class="button-row">
-        <button class="secondary" id="export" type="button">Export settings</button>
-        <button class="secondary" id="import" type="button">Import settings</button>
-        <input id="import-file" type="file" accept="application/json,.json" hidden>
-        <button class="danger" id="reset" type="button">Reset to defaults</button>
-      </div>
-    </section>
+      </section>
 
-    <footer class="footnote">
-      GroupKeys runs entirely in your browser. It does not collect, send or sell any data.
-      Pinned tabs can’t be in a group, so they are unpinned when you move them into one.
-    </footer>
-  </main>
+      <section id="slots" class="section">
+        <header class="section-head">
+          <div>
+            <h1>Slots</h1>
+            <p>Nine slots. Each one has a <b>Switch</b> key that opens a group and a <b>Move</b> key that sends the selected tabs into it.</p>
+          </div>
+        </header>
+        <div class="panel">
+          <div class="slot-head" aria-hidden="true">
+            <span></span><span>Target</span><span>Right now</span><span class="right">Switch</span><span class="right">Move</span>
+          </div>
+          <ol id="slot-list" class="slot-list"></ol>
+        </div>
+        <datalist id="group-titles"></datalist>
+
+        <h3 class="sub">Groups in this window</h3>
+        <div class="panel">
+          <ul id="open-groups" class="group-list"></ul>
+        </div>
+      </section>
+
+      <section id="shortcuts" class="section">
+        <header class="section-head">
+          <div>
+            <h1>Shortcuts</h1>
+            <p>Extensions can’t change keys themselves — Chrome keeps that on <code>chrome://extensions/shortcuts</code>. Here’s what’s set now and what we recommend.</p>
+          </div>
+          <button class="btn ghost" data-open-shortcuts type="button">Edit in Chrome</button>
+        </header>
+
+        <div class="panel">
+          <div class="rec-head">
+            <span>Slot</span><span>Switch</span><span>Move tabs</span>
+          </div>
+          <ol id="rec-list" class="rec-list"></ol>
+        </div>
+
+        <h3 class="sub">More commands</h3>
+        <div class="panel">
+          <ul id="extra-commands" class="cmd-list"></ul>
+        </div>
+      </section>
+
+      <section id="behavior" class="section">
+        <header class="section-head">
+          <div>
+            <h1>Behavior</h1>
+            <p>Everything GroupKeys does on its own can be turned off.</p>
+          </div>
+        </header>
+        <div class="panel">
+          <div id="toggles"></div>
+          <div class="row">
+            <div class="row-text">
+              <div class="row-title">Name matching</div>
+              <div class="row-help">How a slot’s name is compared with group titles. Case never matters.</div>
+            </div>
+            <select id="nameMatch" class="select">
+              <option value="exact">Exact title</option>
+              <option value="prefix">Starts with</option>
+              <option value="contains">Contains</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section id="backup" class="section">
+        <header class="section-head">
+          <div>
+            <h1>Backup</h1>
+            <p>Settings sync with your Chrome profile. You can also keep a copy as a file.</p>
+          </div>
+        </header>
+        <div class="panel pad">
+          <div class="btn-row">
+            <button class="btn ghost" id="export" type="button">Export…</button>
+            <button class="btn ghost" id="import" type="button">Import…</button>
+            <input id="import-file" type="file" accept="application/json,.json" hidden>
+            <span class="spacer"></span>
+            <button class="btn danger" id="reset" type="button">Reset to defaults</button>
+          </div>
+        </div>
+        <p class="fineprint">GroupKeys runs entirely in your browser. No data is collected, sent or sold. Pinned tabs can’t be grouped, so they’re unpinned when you move them (you can turn that off).</p>
+      </section>
+    </main>
+  </div>
 
   <template id="slot-template">
     <li class="slot">
-      <div class="slot-num"></div>
+      <span class="slot-key"></span>
       <div class="slot-target">
-        <div class="segmented" role="radiogroup">
-          <label><input type="radio" value="position"><span>By position</span></label>
-          <label><input type="radio" value="name"><span>By name</span></label>
+        <div class="seg" role="radiogroup" aria-label="Target type">
+          <label><input type="radio" value="position"><span>Position</span></label>
+          <label><input type="radio" value="name"><span>Name</span></label>
         </div>
-        <div class="target-position">
-          <label>Group number <input class="position" type="number" min="1" max="50" step="1"></label>
-          <span class="hint">counted left to right in the current window</span>
-        </div>
-        <div class="target-name">
-          <input class="name" type="text" list="group-titles" placeholder="Group name, e.g. Work" maxlength="100">
-          <label class="create"><input class="create-missing" type="checkbox"> Create it if missing</label>
-          <span class="colors" role="radiogroup" aria-label="Color for new group"></span>
+        <label class="by-position">
+          <span class="muted">Group</span>
+          <span class="stepper">
+            <button type="button" class="step" data-step="-1" aria-label="Previous position">−</button>
+            <input class="position" type="number" min="1" max="50" step="1" aria-label="Group position">
+            <button type="button" class="step" data-step="1" aria-label="Next position">+</button>
+          </span>
+          <span class="muted">from the left</span>
+        </label>
+        <div class="by-name">
+          <input class="name input" type="text" list="group-titles" placeholder="Group name" maxlength="100" aria-label="Group name">
+          <label class="check" title="Create the group with this name if it doesn't exist"><input class="create-missing" type="checkbox"><span>Auto-create</span></label>
+          <span class="color-wrap">
+            <button type="button" class="color-btn" aria-label="Color for a new group" aria-haspopup="true"></button>
+            <span class="colors" role="radiogroup" aria-label="Color for a new group" hidden></span>
+          </span>
         </div>
       </div>
       <div class="slot-preview"></div>
-      <div class="slot-keys">
-        <div><span class="key-label">Switch</span><kbd class="key-switch"></kbd></div>
-        <div><span class="key-label">Move tab</span><kbd class="key-move"></kbd></div>
-      </div>
+      <kbd class="key key-switch"></kbd>
+      <kbd class="key key-move"></kbd>
     </li>
   </template>
 
