@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "GroupKeys",
   "short_name": "GroupKeys",
-  "version": "2.3.1",
+  "version": "2.3.2",
   "description": "Keyboard shortcuts for Chrome tab groups: jump to a group by number or name, move tabs, and keep one group open at a time.",
   "minimum_chrome_version": "116",
   "permissions": [
