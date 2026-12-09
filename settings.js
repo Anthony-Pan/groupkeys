@@ -38,6 +38,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   nameMatch: "exact",        // how slot names are compared with group titles
   searchAllWindows: true,    // name slots may jump to a group in another window
   unpinWhenMoving: true,     // pinned tabs are unpinned so they can be grouped
+  instantKeys: true,         // number shortcuts handled directly on web pages
   pageKeysModifier: "auto"   // instant keys: "auto" (Control on Mac, Alt elsewhere), "ctrl" or "alt"
 });
 

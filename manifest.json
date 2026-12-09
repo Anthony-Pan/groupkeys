@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "GroupKeys",
   "short_name": "GroupKeys",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "Keyboard shortcuts for Chrome tab groups: jump to a group by number or name, move tabs, and keep one group open at a time.",
   "minimum_chrome_version": "116",
   "permissions": [
@@ -10,13 +10,26 @@
     "storage",
     "scripting"
   ],
-  "optional_host_permissions": [
+  "host_permissions": [
     "<all_urls>"
   ],
   "background": {
     "service_worker": "background.js",
     "type": "module"
   },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "instant-keys.js"
+      ],
+      "all_frames": true,
+      "match_origin_as_fallback": true,
+      "run_at": "document_start"
+    }
+  ],
   "action": {
     "default_title": "GroupKeys",
     "default_popup": "popup.html",

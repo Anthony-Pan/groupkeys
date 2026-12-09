@@ -317,3 +317,6 @@ kbd.big { min-width: 44px; height: 44px; padding: 0 10px; border-radius: 10px; f
 @media (max-width: 760px) {
   .hero { grid-template-columns: 1fr; grid-template-areas: "keys" "text" "actions"; }
 }
+
+.sub-note { font-weight: 450; color: var(--faint); margin-left: 6px; }
+.key.instant-key { color: var(--accent-text); border-color: color-mix(in srgb, var(--accent) 35%, transparent); background: var(--accent-soft); box-shadow: none; }

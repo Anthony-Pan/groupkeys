@@ -13,7 +13,7 @@ Workflow & Planning (alternative: Tools)
 ## Detailed description
 GroupKeys gives Chrome's built-in tab groups real keyboard shortcuts.
 
-Press Control+1 (Ctrl+Shift+1 on Windows) to open your first group. Only that group stays expanded, the rest fold away. Press it again to collapse it.
+Press Control+1 (Alt+1 on Windows) to open your first group. Only that group stays expanded, the rest fold away. Press it again to collapse it.
 
 SLOTS, BY POSITION OR BY NAME
 • 9 slots, each with a Switch shortcut and a Move shortcut (moves every selected tab)
@@ -29,11 +29,11 @@ STAY FOCUSED
 MORE SHORTCUTS
 Next / previous group · back to the last used group · collapse or expand all · new tab in this group · put this tab in a new group · remove it from its group
 
-INSTANT KEYS
-One click on the welcome page and Control+1…9 / Control+Shift+1…9 work on every web page, with nothing to assign.
+WORKS RIGHT AWAY
+Control+1…9 / Control+Shift+1…9 (Alt on Windows) work on every web page as soon as it's installed — nothing to assign.
 
 PRIVATE BY DESIGN
-No website access unless you turn on instant keys, no browsing-history permission, no network requests, no tracking. Settings sync through your own Chrome profile. Open source (MIT).
+The page script only listens for its own shortcut keys; no browsing-history permission, no network requests, no tracking. Settings sync through your own Chrome profile. Open source (MIT).
 
 Set or change any shortcut at chrome://extensions/shortcuts.
 
@@ -49,10 +49,10 @@ Needed to read the titles, colors and order of the user's tab groups so a shortc
 Saves the user's settings (which group each shortcut targets, behavior toggles) in chrome.storage.sync, and remembers the last-used tab per group for the current session in chrome.storage.session. Nothing is sent to the developer.
 
 **Permission justification – scripting:**
-Used only when the user turns on the optional "instant keys" feature: registers a content script that listens for the extension's number-key shortcuts (Control/Alt + 1–9) on web pages, so users don't have to assign 18 shortcuts by hand (Chrome allows only four suggested keys).
+Injects the extension's own keyboard listener (instant-keys.js) into tabs that were already open at install/update time, so the shortcuts work immediately without reloading pages.
 
-**Optional host permission – <all_urls>:**
-Requested at runtime, only after the user clicks "Turn on instant keys". Needed so the keyboard listener can run on the pages where the user presses the shortcut. The script reads only keyboard events (which key + modifiers) and sends the slot number to the extension; it never reads page content or URLs and makes no network requests. The user can revoke it from the settings page.
+**Host permission – <all_urls>:**
+Required for the core feature: a content script listens for the extension's number-key shortcuts (Control/Alt + 1–9, with Shift to move tabs) on web pages, because Chrome's commands API allows only four suggested shortcuts and users would otherwise have to assign 18 keys by hand. The script reads only keyboard events (which key + modifiers) and sends the slot number to the extension; it never reads page content or URLs and makes no network requests. Users can turn it off in settings.
 
 **Remote code:** No, I am not using remote code.
 

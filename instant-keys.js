@@ -1,14 +1,16 @@
 // GroupKeys "instant keys": number shortcuts that work on web pages without
-// assigning anything on chrome://extensions/shortcuts. Only injected after the
-// user turns the feature on and grants site access.
+// assigning anything on chrome://extensions/shortcuts. It only looks at which
+// key was pressed; it never reads page content.
 (() => {
   if (window.__groupkeysInstantKeys) return;
   window.__groupkeysInstantKeys = true;
 
   const platform = navigator.userAgentData?.platform || navigator.platform || "";
   let modifier = /mac/i.test(platform) ? "ctrl" : "alt";
+  let enabled = true;
 
   function applySettings(settings) {
+    enabled = settings?.instantKeys !== false;
     const value = settings?.pageKeysModifier;
     modifier = value === "ctrl" || value === "alt" ? value : (/mac/i.test(platform) ? "ctrl" : "alt");
   }
@@ -21,7 +23,7 @@
   } catch (_) { /* extension context gone */ }
 
   window.addEventListener("keydown", event => {
-    if (event.repeat || event.isComposing) return;
+    if (!enabled || event.repeat || event.isComposing) return;
     const match = /^(?:Digit|Numpad)([1-9])$/.exec(event.code);
     if (!match) return;
 
