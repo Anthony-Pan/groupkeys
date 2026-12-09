@@ -29,8 +29,11 @@ STAY FOCUSED
 MORE SHORTCUTS
 Next / previous group · back to the last used group · collapse or expand all · new tab in this group · put this tab in a new group · remove it from its group
 
+INSTANT KEYS
+One click on the welcome page and Control+1…9 / Control+Shift+1…9 work on every web page, with nothing to assign.
+
 PRIVATE BY DESIGN
-No website access, no browsing-history permission, no network requests, no tracking. Settings sync through your own Chrome profile. Open source (MIT).
+No website access unless you turn on instant keys, no browsing-history permission, no network requests, no tracking. Settings sync through your own Chrome profile. Open source (MIT).
 
 Set or change any shortcut at chrome://extensions/shortcuts.
 
@@ -44,6 +47,12 @@ Needed to read the titles, colors and order of the user's tab groups so a shortc
 
 **Permission justification – storage:**
 Saves the user's settings (which group each shortcut targets, behavior toggles) in chrome.storage.sync, and remembers the last-used tab per group for the current session in chrome.storage.session. Nothing is sent to the developer.
+
+**Permission justification – scripting:**
+Used only when the user turns on the optional "instant keys" feature: registers a content script that listens for the extension's number-key shortcuts (Control/Alt + 1–9) on web pages, so users don't have to assign 18 shortcuts by hand (Chrome allows only four suggested keys).
+
+**Optional host permission – <all_urls>:**
+Requested at runtime, only after the user clicks "Turn on instant keys". Needed so the keyboard listener can run on the pages where the user presses the shortcut. The script reads only keyboard events (which key + modifiers) and sends the slot number to the extension; it never reads page content or URLs and makes no network requests. The user can revoke it from the settings page.
 
 **Remote code:** No, I am not using remote code.
 

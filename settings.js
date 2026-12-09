@@ -37,8 +37,17 @@ export const DEFAULT_SETTINGS = Object.freeze({
   rememberLastTab: true,     // switching returns to the last tab you used in that group
   nameMatch: "exact",        // how slot names are compared with group titles
   searchAllWindows: true,    // name slots may jump to a group in another window
-  unpinWhenMoving: true      // pinned tabs are unpinned so they can be grouped
+  unpinWhenMoving: true,     // pinned tabs are unpinned so they can be grouped
+  pageKeysModifier: "auto"   // instant keys: "auto" (Control on Mac, Alt elsewhere), "ctrl" or "alt"
 });
+
+export const PAGE_KEY_MODIFIERS = ["auto", "ctrl", "alt"];
+
+// Which modifier the instant keys use on this computer.
+export function resolvePageModifier(setting, platform = globalThis.navigator?.userAgentData?.platform || globalThis.navigator?.platform || "") {
+  if (setting === "ctrl" || setting === "alt") return setting;
+  return /mac/i.test(platform) ? "ctrl" : "alt";
+}
 
 function clampInt(value, min, max, fallback) {
   const n = Number.parseInt(value, 10);
@@ -71,6 +80,7 @@ export function normalizeSettings(raw) {
     }
   }
   out.nameMatch = NAME_MATCH_MODES.includes(src.nameMatch) ? src.nameMatch : "exact";
+  out.pageKeysModifier = PAGE_KEY_MODIFIERS.includes(src.pageKeysModifier) ? src.pageKeysModifier : "auto";
   return out;
 }
 

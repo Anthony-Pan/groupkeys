@@ -17,14 +17,16 @@ Keyboard shortcuts for Chrome tab groups. Jump to a group with one key, send the
 
 ## Shortcuts
 
-Chrome lets an extension pre-assign at most four keys, so only *Switch to slot 1–4* come preset. Everything else is assigned once on **chrome://extensions/shortcuts** (GroupKeys settings → *Open Chrome shortcuts*). Recommended layout:
+**Instant keys (recommended, one click).** On the welcome page, click *Turn on instant keys*. Then **Control+1…9** switch groups and **Control+Shift+1…9** move the selected tabs on any web page (Alt instead of Control on Windows/Linux; changeable). Nothing to assign. Chrome asks for access to all sites because the keys are caught inside the page; GroupKeys only listens for these number keys. They don't work on the New Tab page, `chrome://` pages or the Chrome Web Store — Chrome doesn't let extensions run there.
+
+**Chrome shortcuts.** These work everywhere, including the New Tab page, but Chrome lets an extension pre-assign at most four keys, so only *Switch to slot 1–4* come preset (Control+1…4 on macOS, Ctrl+Shift+1…4 elsewhere). Assign the rest once on **chrome://extensions/shortcuts**:
 
 | Command | macOS | Windows / Linux / ChromeOS |
 | --- | --- | --- |
-| Switch to slot 1–9 | Control+1 … 9 (1–4 preset) | Ctrl+Shift+1 … 9 (1–4 preset) |
+| Switch to slot 1–9 | Control+1 … 9 | Ctrl+Shift+1 … 9 |
 | Move selected tab(s) to slot 1–9 | Control+Shift+1 … 9 | Alt+Shift+1 … 9 |
 
-If another extension already uses a key, Chrome leaves that GroupKeys shortcut empty. The settings page shows which keys are set.
+You never need a shortcut per group: by default slot *N* is simply the *N*th group from the left, so new groups pick up a number automatically.
 
 ## Install
 
@@ -42,8 +44,10 @@ If another extension already uses a key, Chrome leaves that GroupKeys shortcut e
 | --- | --- |
 | `tabGroups` | Read group names, colors and order; expand, collapse, and create groups. |
 | `storage` | Save your settings (synced through your Chrome profile) and remember the last tab per group for the current session. |
+| `scripting` | Register the instant-keys listener — only after you turn instant keys on. |
+| Access to all sites *(optional, off by default)* | Requested only when you turn on instant keys, so the number keys can be caught on web pages. Remove it any time from the settings page. |
 
-GroupKeys does not request access to websites or your browsing history, has no remote code, and makes no network requests. See [PRIVACY.md](PRIVACY.md).
+GroupKeys never reads page content, URLs or browsing history, has no remote code, and makes no network requests. See [PRIVACY.md](PRIVACY.md).
 
 ## Notes
 
@@ -56,6 +60,7 @@ Plain JavaScript (ES modules), Manifest V3, no build step.
 
 ```
 background.js   service worker: commands and new-tab handling
+instant-keys.js optional in-page listener for number keys
 settings.js     settings model, defaults, storage
 groups.js       group lookup shared by all pages
 options.*       settings page

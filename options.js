@@ -1,6 +1,6 @@
 import {
   SLOT_COUNT, GROUP_COLORS, COLOR_HEX, DEFAULT_SETTINGS,
-  loadSettings, saveSettings, normalizeSettings, onSettingsChanged
+  loadSettings, saveSettings, normalizeSettings, onSettingsChanged, resolvePageModifier
 } from "./settings.js";
 import { orderedGroups, resolveSlot } from "./groups.js";
 
@@ -29,6 +29,14 @@ const $ = selector => document.querySelector(selector);
 let settings = normalizeSettings({});
 let commands = new Map();
 let windowId = null;
+let instantOn = false;
+const ALL_SITES = { origins: ["<all_urls>"] };
+
+function instantKey(n, move = false) {
+  const mod = resolvePageModifier(settings.pageKeysModifier);
+  if (IS_MAC) return `${mod === "ctrl" ? "⌃" : "⌥"}${move ? "⇧" : ""}${n}`;
+  return `${mod === "ctrl" ? "Ctrl" : "Alt"}+${move ? "Shift+" : ""}${n}`;
+}
 
 // ---------- saving ----------
 
@@ -75,7 +83,8 @@ function renderSetup() {
     if (!shortcutOf(`move-tab-to-group-${i}`)) missing++;
   }
   const setup = $("#setup");
-  setup.hidden = missing === 0;
+  // Instant keys cover web pages; without them, nudge towards Chrome shortcuts.
+  setup.hidden = instantOn || missing === 0 || !$("#instant").hidden;
   $("#setup-title").textContent = missing === SLOT_COUNT * 2
     ? "No slot keys are assigned yet"
     : `${missing} of ${SLOT_COUNT * 2} slot keys still need a shortcut`;
@@ -100,6 +109,9 @@ function renderRecommended() {
       if (shortcutOf(name)) {
         hint.className = "ok";
         hint.textContent = "✓";
+      } else if (instantOn) {
+        hint.className = "instant";
+        hint.textContent = `${instantKey(i, kind === "move")} on web pages`;
       } else {
         hint.className = "suggest";
         hint.textContent = `try ${RECOMMENDED[kind](i)}`;
@@ -126,6 +138,51 @@ function renderExtraCommands() {
     list.append(li);
   }
 }
+
+// ---------- instant keys ----------
+
+async function refreshInstant() {
+  instantOn = await chrome.permissions.contains(ALL_SITES);
+  const sw = instantKey("1") + "–9";
+  const mv = instantKey("1", true) + "–9";
+  document.querySelectorAll("[data-switch-label]").forEach(el => { el.textContent = sw; });
+  document.querySelectorAll("[data-move-label]").forEach(el => { el.textContent = mv; });
+  document.querySelectorAll("[data-mod]").forEach(el => { el.textContent = instantKey("").replace(/\+$/, ""); });
+
+  $("#instant").hidden = instantOn;
+  const pill = $("#instant-pill");
+  pill.textContent = instantOn ? "On" : "Off";
+  pill.className = `pill ${instantOn ? "on" : "off"}`;
+  $("#instant-help").textContent = instantOn
+    ? `${sw} switch groups and ${mv} move selected tabs on web pages. On the New Tab page and chrome:// pages, only Chrome shortcuts work.`
+    : `Off. Turn on to use ${sw} / ${mv} on any web page without assigning Chrome shortcuts.`;
+  $("#toggle-instant").textContent = instantOn ? "Turn off" : "Turn on";
+  $("#pageKeysModifier").value = settings.pageKeysModifier;
+  renderSetup();
+  renderRecommended();
+}
+
+async function enableInstant() {
+  // Must run inside the click handler: Chrome only shows the prompt on a user gesture.
+  const granted = await chrome.permissions.request(ALL_SITES);
+  if (granted) await chrome.runtime.sendMessage({ type: "sync-instant-keys" }).catch(() => {});
+  await refreshInstant();
+}
+
+async function disableInstant() {
+  await chrome.permissions.remove(ALL_SITES);
+  await refreshInstant();
+}
+
+$("#enable-instant").addEventListener("click", enableInstant);
+$("#toggle-instant").addEventListener("click", () => (instantOn ? disableInstant() : enableInstant()));
+$("#pageKeysModifier").addEventListener("change", event => {
+  settings.pageKeysModifier = event.target.value;
+  scheduleSave();
+  refreshInstant();
+});
+chrome.permissions.onAdded.addListener(refreshInstant);
+chrome.permissions.onRemoved.addListener(refreshInstant);
 
 // ---------- slots ----------
 
@@ -388,6 +445,7 @@ function renderShortcutViews() {
 }
 
 function renderAll() {
+  refreshInstant();
   renderSlots();
   renderToggles();
   renderShortcutViews();
@@ -441,4 +499,9 @@ onSettingsChanged(next => {
   settings = loaded;
   await loadCommands();
   renderAll();
+  if (new URLSearchParams(location.search).has("welcome")) {
+    await refreshInstant();
+    const hero = $("#instant");
+    if (!hero.hidden) hero.classList.add("flash");
+  }
 })();

@@ -1,6 +1,6 @@
 # GroupKeys Privacy Policy
 
-_Last updated: December 9, 2026_
+_Last updated: December 9, 2026 (v2.2)_
 
 GroupKeys does not collect, transmit, sell or share any personal data.
 
@@ -12,6 +12,10 @@ GroupKeys does not collect, transmit, sell or share any personal data.
 **What the extension reads**
 
 GroupKeys reads tab group titles, colors and order and the position of tabs, only to carry out the shortcuts you press. It does not read page content, URLs or browsing history, and it makes no network requests.
+
+**Instant keys (optional)**
+
+If you turn on instant keys, Chrome grants GroupKeys access to all sites so a small script can listen for the number-key shortcuts on web pages. That script only checks which key was pressed; when it's a GroupKeys shortcut it tells the extension which slot to use. It does not read, store or transmit page content, form input, URLs or anything else. You can turn it off (and remove the access) on the settings page.
 
 **Contact**
 

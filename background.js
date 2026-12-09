@@ -337,6 +337,8 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   let work = null;
   if (message.type === "run" && typeof message.command === "string") {
     work = runCommand(message.command);
+  } else if (message.type === "sync-instant-keys") {
+    work = syncInstantKeys({ injectIntoOpenTabs: true });
   } else if (message.type === "focus-group" && Number.isInteger(message.groupId)) {
     work = settingsReady
       .then(() => chrome.tabGroups.get(message.groupId))
@@ -407,6 +409,47 @@ chrome.windows.onRemoved.addListener(windowId => {
 });
 
 // ---------------------------------------------------------------------------
+// Instant keys (optional): number shortcuts handled inside web pages
+// ---------------------------------------------------------------------------
+
+const INSTANT_KEYS_ID = "groupkeys-instant-keys";
+const ALL_SITES = { origins: ["<all_urls>"] };
+
+async function syncInstantKeys({ injectIntoOpenTabs = false } = {}) {
+  const granted = await chrome.permissions.contains(ALL_SITES);
+  const registered = await chrome.scripting.getRegisteredContentScripts({ ids: [INSTANT_KEYS_ID] });
+  if (granted && !registered.length) {
+    await chrome.scripting.registerContentScripts([{
+      id: INSTANT_KEYS_ID,
+      js: ["instant-keys.js"],
+      matches: ["<all_urls>"],
+      allFrames: true,
+      matchOriginAsFallback: true,
+      runAt: "document_start",
+      persistAcrossSessions: true
+    }]);
+  } else if (!granted && registered.length) {
+    await chrome.scripting.unregisterContentScripts({ ids: [INSTANT_KEYS_ID] });
+  }
+  if (granted && injectIntoOpenTabs) {
+    // Pages that were already open don't get the script until reloaded; add it now.
+    const tabs = await chrome.tabs.query({});
+    await Promise.all(tabs.map(tab => chrome.scripting.executeScript({
+      target: { tabId: tab.id, allFrames: true },
+      files: ["instant-keys.js"]
+    }).catch(() => null)));
+  }
+  return granted;
+}
+
+chrome.permissions.onAdded.addListener(() => {
+  syncInstantKeys({ injectIntoOpenTabs: true }).catch(error => console.warn(LOG, error));
+});
+chrome.permissions.onRemoved.addListener(() => {
+  syncInstantKeys().catch(error => console.warn(LOG, error));
+});
+
+// ---------------------------------------------------------------------------
 // Startup
 // ---------------------------------------------------------------------------
 
@@ -419,11 +462,15 @@ async function initializeActiveGroups() {
   }
 }
 
-chrome.runtime.onStartup.addListener(initializeActiveGroups);
+chrome.runtime.onStartup.addListener(() => {
+  initializeActiveGroups();
+  syncInstantKeys().catch(error => console.warn(LOG, error));
+});
 chrome.runtime.onInstalled.addListener(details => {
   initializeActiveGroups();
-  if (details.reason === "install") chrome.runtime.openOptionsPage();
+  syncInstantKeys({ injectIntoOpenTabs: true }).catch(error => console.warn(LOG, error));
+  if (details.reason === "install") chrome.tabs.create({ url: "options.html?welcome=1" });
 });
 
 // Handle for automated tests (reachable only from the service worker console).
-globalThis.__groupkeys = { runCommand, getSettings: () => settings };
+globalThis.__groupkeys = { runCommand, syncInstantKeys, getSettings: () => settings };

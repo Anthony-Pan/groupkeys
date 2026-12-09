@@ -32,6 +32,22 @@
     <main class="content">
       <div class="toast" id="saved" role="status" aria-live="polite">Saved</div>
 
+      <section id="instant" class="hero" hidden>
+        <div class="hero-keys" aria-hidden="true">
+          <kbd class="big" data-mod></kbd><kbd class="big">1</kbd><span class="hero-dots">…</span><kbd class="big">9</kbd>
+        </div>
+        <div class="hero-text">
+          <div class="eyebrow">Recommended</div>
+          <h2>Use <span data-switch-label></span> right away</h2>
+          <p>Turn on <b>instant keys</b> and <span data-switch-label></span> switch groups, <span data-move-label></span> move the selected tabs — on any web page, no setup.</p>
+          <p class="hero-fine">Chrome will ask to let GroupKeys “read and change your data on all websites”. GroupKeys only listens for these number keys; it never reads or sends page content.</p>
+        </div>
+        <div class="hero-actions">
+          <button class="btn primary" id="enable-instant" type="button">Turn on instant keys</button>
+          <button class="btn ghost" data-open-shortcuts type="button">Use Chrome shortcuts instead</button>
+        </div>
+      </section>
+
       <section id="setup" class="setup" hidden>
         <div class="setup-text">
           <div class="eyebrow">Finish setup</div>
@@ -74,6 +90,24 @@
           <button class="btn ghost" data-open-shortcuts type="button">Edit in Chrome</button>
         </header>
 
+        <div class="panel instant-panel">
+          <div class="row">
+            <div class="row-text">
+              <div class="row-title">Instant keys <span class="pill" id="instant-pill"></span></div>
+              <div class="row-help" id="instant-help"></div>
+            </div>
+            <div class="row-controls">
+              <select id="pageKeysModifier" class="select" aria-label="Instant key modifier">
+                <option value="auto">Auto</option>
+                <option value="ctrl">Control</option>
+                <option value="alt">Alt / Option</option>
+              </select>
+              <button class="btn ghost" id="toggle-instant" type="button"></button>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="sub">Chrome shortcuts</h3>
         <div class="panel">
           <div class="rec-head">
             <span>Slot</span><span>Switch</span><span>Move tabs</span>
