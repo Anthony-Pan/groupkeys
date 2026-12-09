@@ -63,6 +63,13 @@ async function activeTabIn(windowId) {
   return tab;
 }
 
+// Pages where instant-keys.js can run (URL is only visible for sites we can access).
+function isScriptable(tab) {
+  return typeof tab.url === "string" && /^(https?|file):/.test(tab.url) &&
+    !tab.url.startsWith("https://chromewebstore.google.com") &&
+    !tab.url.startsWith("https://chrome.google.com/webstore");
+}
+
 let badgeTimer;
 async function flashBadge(text, color = "#d93025") {
   try {
@@ -123,6 +130,11 @@ async function focusGroup(group, { allowToggle = false } = {}) {
     const key = `lastTab_${group.id}`;
     const saved = (await chrome.storage.session.get(key))[key];
     target = tabs.find(tab => tab.id === saved) || target;
+  }
+  // Instant keys can't run on New Tab / chrome:// pages. If the chosen tab is one
+  // of those but the group has a normal web page, land there so the keys keep working.
+  if (settings.instantKeys && !isScriptable(target)) {
+    target = tabs.find(isScriptable) || target;
   }
 
   // Activate first, then collapse: collapsing the group that holds the active
